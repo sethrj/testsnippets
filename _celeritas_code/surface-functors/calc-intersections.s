@@ -3,15 +3,15 @@
 
 SYMBOL TABLE:
 0000000000000000 l     F __TEXT,__text ltmp0
-000000000000139c l     O __TEXT,__const lJTI1_0
-000000000000139c l     O __TEXT,__const ltmp1
-000000000007b878 l     O __LD,__compact_unwind ltmp2
+00000000000013f4 l     O __TEXT,__const lJTI1_0
+00000000000013f4 l     O __TEXT,__const ltmp1
+000000000007b728 l     O __LD,__compact_unwind ltmp2
 0000000000000000 g     F __TEXT,__text calc_intersections(celeritas::OrangeParamsData<(celeritas::Ownership)2, (celeritas::MemSpace)0> const&, celeritas::SurfacesRecord const&, celeritas::detail::CalcIntersections, celeritas::OpaqueId<celeritas::OrangeLocalSurface_, unsigned long>)
 0000000000000048  w    F __TEXT,__text decltype(auto) celeritas::LocalSurfaceVisitor::operator()<celeritas::detail::CalcIntersections&>(celeritas::detail::CalcIntersections&, celeritas::OpaqueId<celeritas::OrangeLocalSurface_, unsigned long>)
-000000000000073c  w    F __TEXT,__text void celeritas::detail::CalcIntersections::intersect<celeritas::detail::QuadraticIntersectionInput>(celeritas::detail::QuadraticIntersectionInput const&)
-00000000000008ac  w    F __TEXT,__text void celeritas::detail::CalcIntersections::intersect<celeritas::Array<double, 5ul>>(celeritas::Array<double, 5ul> const&)
-00000000000009e0  w    F __TEXT,__text celeritas::FerrariSolver::operator()(celeritas::Array<double, 4ul> const&) const
-0000000000000ca4  w    F __TEXT,__text celeritas::FerrariSolver::operator()(celeritas::Array<double, 5ul> const&) const
+0000000000000750  w    F __TEXT,__text void celeritas::detail::CalcIntersections::intersect<celeritas::Array<double, 3ul>>(celeritas::Array<double, 3ul> const&)
+00000000000008c8  w    F __TEXT,__text void celeritas::detail::CalcIntersections::intersect<celeritas::Array<double, 5ul>>(celeritas::Array<double, 5ul> const&)
+0000000000000a38  w    F __TEXT,__text celeritas::FerrariSolver::operator()(celeritas::Array<double, 4ul> const&) const
+0000000000000cfc  w    F __TEXT,__text celeritas::FerrariSolver::operator()(celeritas::Array<double, 5ul> const&) const
 0000000000000000         *UND* _acos
 0000000000000000         *UND* _cbrt
 0000000000000000         *UND* _cos
@@ -90,13 +90,18 @@ Disassembly of section __TEXT,__text:
 	br	x11
 <L0>:
 ; CELER/src/orange/univ/detail/SurfaceFunctors.hh:111
-;             this->intersect(surf.calc_intersection_input(pos_, dir_));
+;             this->intersect(surf.calc_intersection_poly(pos_, dir_));
 	ldp	x8, x9, [x19, #8]
 ; CELER/src/orange/surf/PlaneAligned.hh:173
 ;     return x[to_int(T)];
 	ldr	d1, [x8]
-	ldr	d2, [x9]
-	b	 <L2>
+; CELER/src/orange/surf/PlaneAligned.hh:217
+;     return {this->dot_normal(pos) - this->displacement(),
+	fsub	d0, d1, d0
+; CELER/src/orange/surf/PlaneAligned.hh:173
+;     return x[to_int(T)];
+	ldr	d1, [x9]
+	b	 <L3>
 ; CELER/src/corecel/data/Ldg.hh:123
 ;     return *ptr;
 	ldp	d1, d2, [x8, #8]
@@ -105,7 +110,7 @@ Disassembly of section __TEXT,__text:
 	ldp	d7, d16, [x8, #56]
 	ldr	d17, [x8, #72]
 ; CELER/src/orange/univ/detail/SurfaceFunctors.hh:111
-;             this->intersect(surf.calc_intersection_input(pos_, dir_));
+;             this->intersect(surf.calc_intersection_poly(pos_, dir_));
 	ldp	x8, x9, [x19, #8]
 ; CELER/src/orange/surf/GeneralQuadric.hh:232
 ;     real_type const x = pos[0];
@@ -172,20 +177,17 @@ Disassembly of section __TEXT,__text:
 	fadd	d1, d16, d1
 	fmadd	d0, d1, d20, d0
 	fadd	d0, d17, d0
-	fmov	d1, #0.50000000
-; CELER/src/orange/surf/GeneralQuadric.hh:248
-;     return {a, b / 2, c};
-	fmul	d1, d3, d1
 ; CELER/src/orange/univ/detail/SurfaceFunctors.hh:111
-;             this->intersect(surf.calc_intersection_input(pos_, dir_));
-	stp	d24, d1, [sp, #8]
-	b	 <L10>
+;             this->intersect(surf.calc_intersection_poly(pos_, dir_));
+	stp	d0, d3, [sp, #8]
+	str	d24, [sp, #24]
+	b	 <L12>
 ; CELER/src/corecel/data/Ldg.hh:123
 ;     return *ptr;
 	ldp	d1, d2, [x8, #8]
 	ldr	d3, [x8, #24]
 ; CELER/src/orange/univ/detail/SurfaceFunctors.hh:111
-;             this->intersect(surf.calc_intersection_input(pos_, dir_));
+;             this->intersect(surf.calc_intersection_poly(pos_, dir_));
 	ldp	x8, x9, [x19, #8]
 ; CELER/src/orange/surf/ConeAligned.hh:227
 ;     real_type const x = pos[to_int(T)] - origin_[to_int(T)];
@@ -235,13 +237,13 @@ Disassembly of section __TEXT,__text:
 	fmul	d1, d1, d1
 ; CELER/src/orange/surf/ConeAligned.hh:238
 ;     real_type c = (-tsq_ * ipow<2>(x)) + ipow<2>(y) + ipow<2>(z);
-	b	 <L7>
+	b	 <L8>
 ; CELER/src/corecel/data/Ldg.hh:123
 ;     return *ptr;
 	ldp	d1, d2, [x8, #8]
 	ldr	d3, [x8, #24]
 ; CELER/src/orange/univ/detail/SurfaceFunctors.hh:111
-;             this->intersect(surf.calc_intersection_input(pos_, dir_));
+;             this->intersect(surf.calc_intersection_poly(pos_, dir_));
 	ldp	x8, x9, [x19, #8]
 ; CELER/src/orange/surf/Sphere.hh:183
 ;         pos[0] - origin_[0], pos[1] - origin_[1], pos[2] - origin_[2]};
@@ -270,12 +272,12 @@ Disassembly of section __TEXT,__text:
 ; CELER/src/orange/surf/Sphere.hh:185
 ;     real_type const c = dot_product(tpos, tpos) - radius_sq_;
 	fsub	d0, d0, d3
-	mov	x8, #4607182418800017408 ; =0x3ff0000000000000
+; CELER/src/orange/surf/Sphere.hh:186
+;     return {c, 2 * half_b, 1};
+	fadd	d1, d5, d5
 ; CELER/src/orange/univ/detail/SurfaceFunctors.hh:111
-;             this->intersect(surf.calc_intersection_input(pos_, dir_));
-	str	x8, [sp, #8]
-	str	d5, [sp, #16]
-	b	 <L10>
+;             this->intersect(surf.calc_intersection_poly(pos_, dir_));
+	b	 <L2>
 	ldp	x8, x9, [x19, #8]
 ; CELER/src/orange/surf/CylCentered.hh:232
 ;     real_type const a = 1 - ipow<2>(dir[to_int(T)]);
@@ -290,13 +292,13 @@ Disassembly of section __TEXT,__text:
 ; CELER/src/orange/surf/CylCentered.hh:233
 ;     real_type const u = pos[to_int(U)];
 	ldr	d3, [x8, #8]
-	b	 <L5>
+	b	 <L6>
 ; CELER/src/corecel/data/Ldg.hh:123
 ;     return *ptr;
 	ldp	d1, d2, [x8, #8]
 	ldr	d3, [x8, #24]
 ; CELER/src/orange/univ/detail/SurfaceFunctors.hh:111
-;             this->intersect(surf.calc_intersection_input(pos_, dir_));
+;             this->intersect(surf.calc_intersection_poly(pos_, dir_));
 	ldp	x8, x9, [x19, #8]
 ; CELER/src/orange/surf/ConeAligned.hh:227
 ;     real_type const x = pos[to_int(T)] - origin_[to_int(T)];
@@ -341,12 +343,12 @@ Disassembly of section __TEXT,__text:
 ; CELER/src/orange/surf/ConeAligned.hh:238
 ;     real_type c = (-tsq_ * ipow<2>(x)) + ipow<2>(y) + ipow<2>(z);
 	fmsub	d0, d3, d0, d1
-	b	 <L6>
+	b	 <L7>
 ; CELER/src/corecel/data/Ldg.hh:123
 ;     return *ptr;
 	ldp	d1, d2, [x8, #8]
 ; CELER/src/orange/univ/detail/SurfaceFunctors.hh:111
-;             this->intersect(surf.calc_intersection_input(pos_, dir_));
+;             this->intersect(surf.calc_intersection_poly(pos_, dir_));
 	ldp	x8, x9, [x19, #8]
 ; CELER/src/orange/surf/CylAligned.hh:263
 ;     real_type const a = 1 - ipow<2>(dir[to_int(T)]);
@@ -369,24 +371,29 @@ Disassembly of section __TEXT,__text:
 ; CELER/src/orange/surf/CylAligned.hh:266
 ;     real_type const half_b = dir[to_int(U)] * u + dir[to_int(V)] * v;
 	ldr	d5, [x9, #16]
-	b	 <L8>
+	b	 <L10>
 ; CELER/src/orange/univ/detail/SurfaceFunctors.hh:111
-;             this->intersect(surf.calc_intersection_input(pos_, dir_));
+;             this->intersect(surf.calc_intersection_poly(pos_, dir_));
 	ldp	x8, x9, [x19, #8]
 ; CELER/src/orange/surf/PlaneAligned.hh:173
 ;     return x[to_int(T)];
 	ldr	d1, [x8, #16]
-	ldr	d2, [x9, #16]
+; CELER/src/orange/surf/PlaneAligned.hh:217
+;     return {this->dot_normal(pos) - this->displacement(),
+	fsub	d0, d1, d0
+; CELER/src/orange/surf/PlaneAligned.hh:173
+;     return x[to_int(T)];
+	ldr	d1, [x9, #16]
 ; CELER/src/orange/univ/detail/SurfaceFunctors.hh:146
 ;         auto on_surface = static_cast<SurfaceState>(on_face_idx_ == face_idx_);
-	b	 <L2>
+	b	 <L3>
 ; CELER/src/corecel/data/Ldg.hh:123
 ;     return *ptr;
 	ldp	d1, d2, [x8, #8]
 	ldp	d3, d4, [x8, #24]
 	ldp	d5, d6, [x8, #40]
 ; CELER/src/orange/univ/detail/SurfaceFunctors.hh:111
-;             this->intersect(surf.calc_intersection_input(pos_, dir_));
+;             this->intersect(surf.calc_intersection_poly(pos_, dir_));
 	ldp	x8, x9, [x19, #8]
 ; CELER/src/orange/surf/SimpleQuadric.hh:214
 ;     real_type const x = pos[to_int(Axis::x)];
@@ -432,59 +439,57 @@ Disassembly of section __TEXT,__text:
 ; CELER/src/orange/surf/SimpleQuadric.hh:226
 ;                   + g_;
 	fadd	d0, d6, d0
-	fmov	d1, #0.50000000
-; CELER/src/orange/surf/SimpleQuadric.hh:228
-;     return {a, b / 2, c};
-	fmul	d1, d18, d1
 ; CELER/src/orange/univ/detail/SurfaceFunctors.hh:111
-;             this->intersect(surf.calc_intersection_input(pos_, dir_));
-	stp	d21, d1, [sp, #8]
-	b	 <L10>
-; CELER/src/orange/univ/detail/SurfaceFunctors.hh:111
-;             this->intersect(surf.calc_intersection_input(pos_, dir_));
-	ldp	x9, x10, [x19, #8]
-	movi.2d	v1, #0000000000000000
-; CELER/src/corecel/math/ArrayUtils.hh:124
-;         result = fma(x[i], y[i], result);
-	ldp	d2, d3, [x9]
-; CELER/src/corecel/math/Algorithms.hh:550
-;     return fma(a, b, y);
-	fmadd	d2, d0, d2, d1
-; CELER/src/corecel/math/ArrayUtils.hh:124
-;         result = fma(x[i], y[i], result);
-	ldp	d4, d5, [x10]
-; CELER/src/corecel/math/Algorithms.hh:550
-;     return fma(a, b, y);
-	fmadd	d0, d0, d4, d1
+;             this->intersect(surf.calc_intersection_poly(pos_, dir_));
+	stp	d0, d18, [sp, #8]
+	str	d21, [sp, #24]
+	b	 <L12>
 ; CELER/src/corecel/data/Ldg.hh:123
 ;     return *ptr;
-	ldp	d1, d4, [x8, #8]
-	ldr	d6, [x8, #24]
-; CELER/src/corecel/math/Algorithms.hh:550
-;     return fma(a, b, y);
-	fmadd	d2, d1, d3, d2
+	ldp	d1, d2, [x8, #8]
+	ldr	d3, [x8, #24]
+; CELER/src/orange/univ/detail/SurfaceFunctors.hh:111
+;             this->intersect(surf.calc_intersection_poly(pos_, dir_));
+	ldp	x8, x9, [x19, #8]
+	movi.2d	v4, #0000000000000000
 ; CELER/src/corecel/math/ArrayUtils.hh:124
 ;         result = fma(x[i], y[i], result);
-	ldr	d3, [x9, #16]
+	ldp	d5, d6, [x8]
 ; CELER/src/corecel/math/Algorithms.hh:550
 ;     return fma(a, b, y);
-	fmadd	d2, d4, d3, d2
-	fmadd	d0, d1, d5, d0
+	fmadd	d5, d0, d5, d4
+	fmadd	d5, d1, d6, d5
 ; CELER/src/corecel/math/ArrayUtils.hh:124
 ;         result = fma(x[i], y[i], result);
-	ldr	d1, [x10, #16]
+	ldr	d6, [x8, #16]
 ; CELER/src/corecel/math/Algorithms.hh:550
 ;     return fma(a, b, y);
-	fmadd	d0, d4, d1, d0
+	fmadd	d5, d2, d6, d5
+; CELER/src/orange/surf/Plane.hh:201
+;     return {this->dot_normal(pos) - this->displacement(),
+	fsub	d3, d5, d3
+; CELER/src/corecel/math/ArrayUtils.hh:124
+;         result = fma(x[i], y[i], result);
+	ldp	d5, d6, [x9]
+; CELER/src/corecel/math/Algorithms.hh:550
+;     return fma(a, b, y);
+	fmadd	d0, d0, d5, d4
+	fmadd	d0, d1, d6, d0
+; CELER/src/corecel/math/ArrayUtils.hh:124
+;         result = fma(x[i], y[i], result);
+	ldr	d1, [x9, #16]
+; CELER/src/corecel/math/Algorithms.hh:550
+;     return fma(a, b, y);
+	fmadd	d0, d2, d1, d0
 ; CELER/src/orange/univ/detail/SurfaceFunctors.hh:146
 ;         auto on_surface = static_cast<SurfaceState>(on_face_idx_ == face_idx_);
 	ldr	x9, [x19, #24]
 	ldr	x8, [x19, #48]
-; CELER/src/orange/surf/detail/PlanarSolver.hh:33
-;     real_type const dist = (input.displacement - input.dot_pos) / input.dot_dir;
-	fsub	d1, d6, d2
+; CELER/src/orange/surf/detail/PlanarSolver.hh:25
+;     real_type const dist = -input[0] / input[1];
+	fneg	d1, d3
 	fdiv	d0, d1, d0
-; CELER/src/orange/surf/detail/PlanarSolver.hh:35
+; CELER/src/orange/surf/detail/PlanarSolver.hh:27
 ;         = celeritas::logical_all(on_surface == SurfaceState::off, dist > 0);
 	fcmp	d0, #0.0
 ; CELER/src/orange/univ/detail/SurfaceFunctors.hh:146
@@ -492,12 +497,12 @@ Disassembly of section __TEXT,__text:
 	ccmp	x9, x8, #4, gt
 	mov	x9, #9218868437227405312 ; =0x7ff0000000000000
 	fmov	d1, x9
-; CELER/src/orange/surf/detail/PlanarSolver.hh:36
+; CELER/src/orange/surf/detail/PlanarSolver.hh:28
 ;     return {valid ? dist : no_intersection()};
 	fcsel	d0, d0, d1, ne
 	ldr	d1, [x19]
 	fcmp	d0, d1
-	b.ls	 <L3>
+	b.ls	 <L4>
 <L1>:
 	add	x8, x8, #1
 	str	x8, [x19, #48]
@@ -508,7 +513,7 @@ Disassembly of section __TEXT,__text:
 	add	sp, sp, #80
 	ret
 ; CELER/src/orange/univ/detail/SurfaceFunctors.hh:111
-;             this->intersect(surf.calc_intersection_input(pos_, dir_));
+;             this->intersect(surf.calc_intersection_poly(pos_, dir_));
 	ldp	x8, x9, [x19, #8]
 	movi.2d	v1, #0000000000000000
 ; CELER/src/corecel/math/ArrayUtils.hh:124
@@ -532,25 +537,32 @@ Disassembly of section __TEXT,__text:
 ; CELER/src/orange/surf/SphereCentered.hh:178
 ;     real_type const c = dot_product(pos, pos) - radius_sq_;
 	fsub	d0, d1, d0
+; CELER/src/orange/surf/SphereCentered.hh:179
+;     return {c, 2 * half_b, 1};
+	fadd	d1, d4, d4
+<L2>:
+	stp	d0, d1, [sp, #8]
 	mov	x8, #4607182418800017408 ; =0x3ff0000000000000
+	str	x8, [sp, #24]
+	b	 <L12>
 ; CELER/src/orange/univ/detail/SurfaceFunctors.hh:111
-;             this->intersect(surf.calc_intersection_input(pos_, dir_));
-	str	x8, [sp, #8]
-	str	d4, [sp, #16]
-	b	 <L10>
-; CELER/src/orange/univ/detail/SurfaceFunctors.hh:111
-;             this->intersect(surf.calc_intersection_input(pos_, dir_));
+;             this->intersect(surf.calc_intersection_poly(pos_, dir_));
 	ldp	x8, x9, [x19, #8]
 ; CELER/src/orange/surf/PlaneAligned.hh:173
 ;     return x[to_int(T)];
 	ldr	d1, [x8, #8]
-	ldr	d2, [x9, #8]
-<L2>:
+; CELER/src/orange/surf/PlaneAligned.hh:217
+;     return {this->dot_normal(pos) - this->displacement(),
+	fsub	d0, d1, d0
+; CELER/src/orange/surf/PlaneAligned.hh:173
+;     return x[to_int(T)];
+	ldr	d1, [x9, #8]
+<L3>:
 	ldr	x9, [x19, #24]
 	ldr	x8, [x19, #48]
 	cmp	x9, x8
-	fsub	d0, d0, d1
-	fdiv	d0, d0, d2
+	fneg	d0, d0
+	fdiv	d0, d0, d1
 	movi.2d	v1, #0000000000000000
 	fccmp	d0, d1, #4, ne
 	mov	x9, #9218868437227405312 ; =0x7ff0000000000000
@@ -559,7 +571,7 @@ Disassembly of section __TEXT,__text:
 	ldr	d1, [x19]
 	fcmp	d0, d1
 	b.hi	 <L1>
-<L3>:
+<L4>:
 	ldr	x9, [x19, #32]
 	ldr	x10, [x19, #56]
 	str	x8, [x9, x10, lsl #3]
@@ -568,14 +580,14 @@ Disassembly of section __TEXT,__text:
 	str	d0, [x8, x9, lsl #3]
 	add	x8, x9, #1
 	str	x8, [x19, #56]
-	b	 <L12>
+	b	 <L14>
 ; CELER/src/corecel/data/Ldg.hh:123
 ;     return *ptr;
 	ldp	d1, d2, [x8, #8]
 	ldp	d3, d4, [x8, #24]
 	ldr	d5, [x8, #40]
 ; CELER/src/orange/univ/detail/SurfaceFunctors.hh:111
-;             this->intersect(surf.calc_intersection_input(pos_, dir_));
+;             this->intersect(surf.calc_intersection_poly(pos_, dir_));
 	ldp	x8, x9, [x19, #8]
 ; CELER/src/corecel/math/ArrayOperators.hh:77
 ; CELER_DEFINE_ARRAY_ARITHM(-)
@@ -682,26 +694,24 @@ Disassembly of section __TEXT,__text:
 ; CELER/src/corecel/math/Algorithms.hh:500
 ;         return ipow<N / 2>(v) * ipow<N / 2>(v);
 	fmul	d1, d1, d1
-	mov	x8, #4607182418800017408 ; =0x3ff0000000000000
-; CELER/src/corecel/cont/Array.hh:85
-;         : d_{first, static_cast<T>(rest)...}
-	str	x8, [sp, #8]
-	stp	d2, d4, [sp, #16]
 ; CELER/src/orange/surf/Toroid.hh:245
 ;     real_type c0 = sq(u) - q * t;  // Forced to zero if on surface
 	fmsub	d0, d3, d0, d1
 ; CELER/src/corecel/cont/Array.hh:85
 ;         : d_{first, static_cast<T>(rest)...}
-	stp	d5, d0, [sp, #32]
+	stp	d0, d5, [sp, #8]
+	stp	d4, d2, [sp, #24]
+	mov	x8, #4607182418800017408 ; =0x3ff0000000000000
+	str	x8, [sp, #40]
 ; CELER/src/orange/univ/detail/SurfaceFunctors.hh:111
-;             this->intersect(surf.calc_intersection_input(pos_, dir_));
+;             this->intersect(surf.calc_intersection_poly(pos_, dir_));
 	add	x1, sp, #8
 	mov	x0, x19
-<L4>:
-	bl	 <L4>
-	b	 <L12>
+<L5>:
+	bl	 <L5>
+	b	 <L14>
 ; CELER/src/orange/univ/detail/SurfaceFunctors.hh:111
-;             this->intersect(surf.calc_intersection_input(pos_, dir_));
+;             this->intersect(surf.calc_intersection_poly(pos_, dir_));
 	ldp	x8, x9, [x19, #8]
 ; CELER/src/orange/surf/CylCentered.hh:232
 ;     real_type const a = 1 - ipow<2>(dir[to_int(T)]);
@@ -716,7 +726,7 @@ Disassembly of section __TEXT,__text:
 ; CELER/src/orange/surf/CylCentered.hh:233
 ;     real_type const u = pos[to_int(U)];
 	ldr	d3, [x8]
-<L5>:
+<L6>:
 	ldr	d4, [x8, #16]
 	ldr	d5, [x9, #16]
 	fmul	d5, d4, d5
@@ -725,14 +735,14 @@ Disassembly of section __TEXT,__text:
 	fmul	d4, d4, d4
 	fadd	d3, d3, d4
 	fsub	d0, d3, d0
-	str	d1, [sp, #8]
+	fadd	d2, d2, d2
 	b	 <L9>
 ; CELER/src/corecel/data/Ldg.hh:123
 ;     return *ptr;
 	ldp	d1, d2, [x8, #8]
 	ldr	d3, [x8, #24]
 ; CELER/src/orange/univ/detail/SurfaceFunctors.hh:111
-;             this->intersect(surf.calc_intersection_input(pos_, dir_));
+;             this->intersect(surf.calc_intersection_poly(pos_, dir_));
 	ldp	x8, x9, [x19, #8]
 ; CELER/src/orange/surf/ConeAligned.hh:227
 ;     real_type const x = pos[to_int(T)] - origin_[to_int(T)];
@@ -777,14 +787,16 @@ Disassembly of section __TEXT,__text:
 ; CELER/src/orange/surf/ConeAligned.hh:238
 ;     real_type c = (-tsq_ * ipow<2>(x)) + ipow<2>(y) + ipow<2>(z);
 	fmsub	d0, d3, d1, d0
-<L6>:
-	fmul	d1, d2, d2
 <L7>:
+	fmul	d1, d2, d2
+<L8>:
 	fadd	d0, d1, d0
-	stp	d7, d4, [sp, #8]
-	b	 <L10>
+	fadd	d1, d4, d4
+	stp	d0, d1, [sp, #8]
+	str	d7, [sp, #24]
+	b	 <L12>
 ; CELER/src/orange/univ/detail/SurfaceFunctors.hh:111
-;             this->intersect(surf.calc_intersection_input(pos_, dir_));
+;             this->intersect(surf.calc_intersection_poly(pos_, dir_));
 	ldp	x8, x9, [x19, #8]
 ; CELER/src/orange/surf/CylCentered.hh:232
 ;     real_type const a = 1 - ipow<2>(dir[to_int(T)]);
@@ -812,15 +824,18 @@ Disassembly of section __TEXT,__text:
 ;     real_type const c = ipow<2>(u) + ipow<2>(v) - radius_sq_;
 	fadd	d2, d2, d3
 	fsub	d0, d2, d0
-; CELER/src/orange/univ/detail/SurfaceFunctors.hh:111
-;             this->intersect(surf.calc_intersection_input(pos_, dir_));
-	stp	d1, d4, [sp, #8]
-	b	 <L10>
+; CELER/src/orange/surf/CylCentered.hh:237
+;     return {c, 2 * half_b, a};
+	fadd	d2, d4, d4
+<L9>:
+	stp	d0, d2, [sp, #8]
+	str	d1, [sp, #24]
+	b	 <L12>
 ; CELER/src/corecel/data/Ldg.hh:123
 ;     return *ptr;
 	ldp	d1, d2, [x8, #8]
 ; CELER/src/orange/univ/detail/SurfaceFunctors.hh:111
-;             this->intersect(surf.calc_intersection_input(pos_, dir_));
+;             this->intersect(surf.calc_intersection_poly(pos_, dir_));
 	ldp	x8, x9, [x19, #8]
 ; CELER/src/orange/surf/CylAligned.hh:263
 ;     real_type const a = 1 - ipow<2>(dir[to_int(T)]);
@@ -842,17 +857,17 @@ Disassembly of section __TEXT,__text:
 ; CELER/src/orange/surf/CylAligned.hh:266
 ;     real_type const half_b = dir[to_int(U)] * u + dir[to_int(V)] * v;
 	ldp	d4, d5, [x9]
-<L8>:
+<L10>:
 	fmul	d5, d1, d5
 	fmadd	d4, d4, d0, d5
 	fmul	d0, d0, d0
 	fmul	d1, d1, d1
 	fadd	d0, d0, d1
 	fsub	d0, d0, d2
-	stp	d3, d4, [sp, #8]
-	b	 <L10>
+	fadd	d1, d4, d4
+	b	 <L11>
 ; CELER/src/orange/univ/detail/SurfaceFunctors.hh:111
-;             this->intersect(surf.calc_intersection_input(pos_, dir_));
+;             this->intersect(surf.calc_intersection_poly(pos_, dir_));
 	ldp	x9, x10, [x19, #8]
 ; CELER/src/orange/surf/CylAligned.hh:264
 ;     real_type const u = pos[to_int(U)] - origin_u_;
@@ -889,18 +904,18 @@ Disassembly of section __TEXT,__text:
 ;     real_type const c = ipow<2>(u) + ipow<2>(v) - radius_sq_;
 	fadd	d0, d0, d1
 	fsub	d0, d0, d5
-; CELER/src/orange/univ/detail/SurfaceFunctors.hh:111
-;             this->intersect(surf.calc_intersection_input(pos_, dir_));
-	str	d3, [sp, #8]
-<L9>:
-	str	d2, [sp, #16]
-<L10>:
-	str	d0, [sp, #24]
+; CELER/src/orange/surf/CylAligned.hh:268
+;     return {c, 2 * half_b, a};
+	fadd	d1, d2, d2
+<L11>:
+	stp	d0, d1, [sp, #8]
+	str	d3, [sp, #24]
+<L12>:
 	add	x1, sp, #8
 	mov	x0, x19
-<L11>:
-	bl	 <L11>
-<L12>:
+<L13>:
+	bl	 <L13>
+<L14>:
 	ldr	x8, [x19, #48]
 	add	x8, x8, #1
 	str	x8, [x19, #48]
@@ -911,17 +926,21 @@ Disassembly of section __TEXT,__text:
 	add	sp, sp, #80
 	ret
 
-<void celeritas::detail::CalcIntersections::intersect<celeritas::detail::QuadraticIntersectionInput>(celeritas::detail::QuadraticIntersectionInput const&)>:
-; void celeritas::detail::CalcIntersections::intersect<celeritas::detail::QuadraticIntersectionInput>(celeritas::detail::QuadraticIntersectionInput const&)():
+<void celeritas::detail::CalcIntersections::intersect<celeritas::Array<double, 3ul>>(celeritas::Array<double, 3ul> const&)>:
+; void celeritas::detail::CalcIntersections::intersect<celeritas::Array<double, 3ul>>(celeritas::Array<double, 3ul> const&)():
 ; CELER/src/orange/univ/detail/SurfaceFunctors.hh:146
 ;         auto on_surface = static_cast<SurfaceState>(on_face_idx_ == face_idx_);
 	ldr	x9, [x0, #24]
 	ldr	x8, [x0, #48]
-; CELER/src/orange/surf/detail/QuadraticSolver.hh:94
-;         input.a, input.half_b, input.c, on_surface);
-	ldp	d2, d1, [x1]
-	ldr	d0, [x1, #16]
-; CELER/src/orange/surf/detail/QuadraticSolver.hh:109
+; CELER/src/orange/surf/detail/QuadraticSolver.hh:84
+;         input[2], input[1] / 2, input[0], on_surface);
+	ldp	d3, d2, [x1, #8]
+	fmov	d1, #0.50000000
+; CELER/src/orange/surf/detail/QuadraticSolver.hh:84
+;         input[2], input[1] / 2, input[0], on_surface);
+	ldr	d0, [x1]
+	fmul	d1, d3, d1
+; CELER/src/orange/surf/detail/QuadraticSolver.hh:99
 ;     if (std::fabs(a) >= QuadraticSolver::min_a())
 	fabs	d3, d2
 	mov	x10, #48572             ; =0xbdbc
@@ -932,7 +951,7 @@ Disassembly of section __TEXT,__text:
 	fcmp	d3, d4
 	b.ge	 <L1>
 	fabs	d2, d1
-; CELER/src/orange/surf/detail/QuadraticSolver.hh:115
+; CELER/src/orange/surf/detail/QuadraticSolver.hh:105
 ;     else if (on_surface == SurfaceState::off)
 	cmp	x9, x8
 	mov	x9, #48572              ; =0xbdbc
@@ -946,39 +965,39 @@ Disassembly of section __TEXT,__text:
 	mov	x9, #9218868437227405312 ; =0x7ff0000000000000
 	fmov	d1, x9
 	mov.16b	v0, v1
-; CELER/src/orange/surf/detail/QuadraticSolver.hh:197
+; CELER/src/orange/surf/detail/QuadraticSolver.hh:187
 ;         if (result[1] <= 0)
 	b	 <L3>
 <L1>:
 	fmov	d3, #1.00000000
-; CELER/src/orange/surf/detail/QuadraticSolver.hh:163
+; CELER/src/orange/surf/detail/QuadraticSolver.hh:153
 ;     : a_inv_(1 / a), hba_(half_b * a_inv_)
 	fdiv	d2, d3, d2
-	fmul	d1, d1, d2
-; CELER/src/orange/surf/detail/QuadraticSolver.hh:113
+	fmul	d1, d2, d1
+; CELER/src/orange/surf/detail/QuadraticSolver.hh:103
 ;         return on_surface == SurfaceState::on ? solve() : solve(c);
 	cmp	x9, x8
 	b.ne	 <L7>
 	fmov	d0, #-2.00000000
-; CELER/src/orange/surf/detail/QuadraticSolver.hh:238
+; CELER/src/orange/surf/detail/QuadraticSolver.hh:228
 ;     Intersections result{-2 * hba_, no_intersection()};
 	fmul	d1, d1, d0
-; CELER/src/orange/surf/detail/QuadraticSolver.hh:240
+; CELER/src/orange/surf/detail/QuadraticSolver.hh:230
 ;     if (result[0] <= 0)
 	fcmp	d1, #0.0
 	mov	x9, #9218868437227405312 ; =0x7ff0000000000000
 	fmov	d0, x9
 	fcsel	d1, d1, d0, hi
-; CELER/src/orange/surf/detail/QuadraticSolver.hh:113
+; CELER/src/orange/surf/detail/QuadraticSolver.hh:103
 ;         return on_surface == SurfaceState::on ? solve() : solve(c);
 	b	 <L3>
 <L2>:
-; CELER/src/orange/surf/detail/QuadraticSolver.hh:142
+; CELER/src/orange/surf/detail/QuadraticSolver.hh:132
 ;         result[0] = -c / (2 * half_b);
 	fneg	d0, d0
 	fadd	d1, d1, d1
 	fdiv	d1, d0, d1
-; CELER/src/orange/surf/detail/QuadraticSolver.hh:143
+; CELER/src/orange/surf/detail/QuadraticSolver.hh:133
 ;         if (result[0] < 0)
 	fcmp	d1, #0.0
 	mov	x9, #9218868437227405312 ; =0x7ff0000000000000
@@ -1037,53 +1056,53 @@ Disassembly of section __TEXT,__text:
 ;     }
 	ret
 <L7>:
-; CELER/src/orange/surf/detail/QuadraticSolver.hh:185
+; CELER/src/orange/surf/detail/QuadraticSolver.hh:175
 ;     c *= a_inv_;
 	fmul	d0, d2, d0
 ; CELER/src/corecel/math/Algorithms.hh:500
 ;         return ipow<N / 2>(v) * ipow<N / 2>(v);
 	fmul	d2, d1, d1
-; CELER/src/orange/surf/detail/QuadraticSolver.hh:190
+; CELER/src/orange/surf/detail/QuadraticSolver.hh:180
 ;     if (b2_4 > c)
 	fcmp	d2, d0
 	b.le	 <L8>
-; CELER/src/orange/surf/detail/QuadraticSolver.hh:193
+; CELER/src/orange/surf/detail/QuadraticSolver.hh:183
 ;         real_type t2 = std::sqrt(b2_4 - c);  // (b^2 - 4ac) / 4
 	fsub	d0, d2, d0
 	fsqrt	d2, d0
-; CELER/src/orange/surf/detail/QuadraticSolver.hh:195
+; CELER/src/orange/surf/detail/QuadraticSolver.hh:185
 ;         result[1] = -hba_ + t2;
 	fsub	d0, d2, d1
-; CELER/src/orange/surf/detail/QuadraticSolver.hh:197
+; CELER/src/orange/surf/detail/QuadraticSolver.hh:187
 ;         if (result[1] <= 0)
 	fcmp	d0, #0.0
 	b.ls	 <L0>
-; CELER/src/orange/surf/detail/QuadraticSolver.hh:194
+; CELER/src/orange/surf/detail/QuadraticSolver.hh:184
 ;         result[0] = -hba_ - t2;
 	fneg	d1, d1
 	fsub	d1, d1, d2
-; CELER/src/orange/surf/detail/QuadraticSolver.hh:203
+; CELER/src/orange/surf/detail/QuadraticSolver.hh:193
 ;         else if (result[0] <= 0)
 	fcmp	d1, #0.0
 	b.hi	 <L3>
 	mov	x9, #9218868437227405312 ; =0x7ff0000000000000
 	fmov	d1, x9
-; CELER/src/orange/surf/detail/QuadraticSolver.hh:207
+; CELER/src/orange/surf/detail/QuadraticSolver.hh:197
 ;         }
 	b	 <L3>
 <L8>:
-; CELER/src/orange/surf/detail/QuadraticSolver.hh:209
+; CELER/src/orange/surf/detail/QuadraticSolver.hh:199
 ;     else if (b2_4 == c)
 	fcmp	d2, d0
 	b.ne	 <L0>
-; CELER/src/orange/surf/detail/QuadraticSolver.hh:215
+; CELER/src/orange/surf/detail/QuadraticSolver.hh:205
 ;         if (result[0] <= 0)
 	fcmp	d1, #0.0
 	b.ge	 <L0>
 	fneg	d1, d1
 	mov	x9, #9218868437227405312 ; =0x7ff0000000000000
 	fmov	d0, x9
-; CELER/src/orange/surf/detail/QuadraticSolver.hh:215
+; CELER/src/orange/surf/detail/QuadraticSolver.hh:205
 ;         if (result[0] <= 0)
 	b	 <L3>
 
@@ -1107,18 +1126,25 @@ Disassembly of section __TEXT,__text:
 ; CELER/src/corecel/math/SoftEqual.hh:300
 ; CELER_FUNCTION SoftZero<RealType>::SoftZero(value_type abs) : abs_(abs)
 	stur	x10, [x29, #-24]
-; CELER/src/orange/surf/detail/QuarticSolver.hh:27
+; CELER/src/orange/surf/detail/QuarticSolver.hh:25
 ;     if (on_surface == SurfaceState::on)
 	cmp	x8, x9
 	b.ne	 <L1>
-; CELER/src/orange/surf/detail/QuarticSolver.hh:29
-;         auto [a, b, c, d, e] = input;
-	ldp	q0, q1, [x1]
+; CELER/src/orange/surf/detail/QuarticSolver.hh:28
+;             FerrariSolver::Real4{input[4], input[3], input[2], input[1]});
+	ldur	q0, [x1, #24]
 ; CELER/src/corecel/cont/Array.hh:85
 ;         : d_{first, static_cast<T>(rest)...}
+	ext.16b	v0, v0, v0, #8
+; CELER/src/orange/surf/detail/QuarticSolver.hh:28
+;             FerrariSolver::Real4{input[4], input[3], input[2], input[1]});
+	ldur	q1, [x1, #8]
+; CELER/src/corecel/cont/Array.hh:85
+;         : d_{first, static_cast<T>(rest)...}
+	ext.16b	v1, v1, v1, #8
 	stp	q0, q1, [sp]
-; CELER/src/orange/surf/detail/QuarticSolver.hh:30
-;         return solve(FerrariSolver::Real4{a, b, c, d});
+; CELER/src/orange/surf/detail/QuarticSolver.hh:27
+;         return solve(
 	sub	x0, x29, #24
 	mov	x1, sp
 <L0>:
@@ -1132,9 +1158,25 @@ Disassembly of section __TEXT,__text:
 	b.ls	 <L3>
 	b	 <L4>
 <L1>:
-; CELER/src/orange/surf/detail/QuarticSolver.hh:32
-;     return solve(input);
+; CELER/src/orange/surf/detail/QuarticSolver.hh:31
+;         input[4], input[3], input[2], input[1], input[0]});
+	ldr	d0, [x1]
+	ldur	q1, [x1, #24]
+; CELER/src/corecel/cont/Array.hh:85
+;         : d_{first, static_cast<T>(rest)...}
+	ext.16b	v1, v1, v1, #8
+; CELER/src/orange/surf/detail/QuarticSolver.hh:31
+;         input[4], input[3], input[2], input[1], input[0]});
+	ldur	q2, [x1, #8]
+; CELER/src/corecel/cont/Array.hh:85
+;         : d_{first, static_cast<T>(rest)...}
+	ext.16b	v2, v2, v2, #8
+	stp	q1, q2, [sp]
+	str	d0, [sp, #32]
+; CELER/src/orange/surf/detail/QuarticSolver.hh:30
+;     return solve(FerrariSolver::Real5{
 	sub	x0, x29, #24
+	mov	x1, sp
 <L2>:
 	bl	 <L2>
 ; CELER/src/orange/univ/detail/Utils.hh:38
@@ -1147,16 +1189,17 @@ Disassembly of section __TEXT,__text:
 <L3>:
 ; CELER/src/orange/univ/detail/SurfaceFunctors.hh:164
 ;             face_[isect_idx_] = FaceId{face_idx_};
-	ldp	x8, x9, [x19, #48]
-	ldp	x10, x11, [x19, #32]
-	str	x8, [x10, x9, lsl #3]
+	ldr	x8, [x19, #32]
+	ldp	x9, x10, [x19, #48]
+	str	x9, [x8, x10, lsl #3]
 ; CELER/src/orange/univ/detail/SurfaceFunctors.hh:165
 ;             distance_[isect_idx_] = dist;
-	ldr	x8, [x19, #56]
-	str	d0, [x11, x8, lsl #3]
+	ldr	x8, [x19, #40]
+	ldr	x9, [x19, #56]
+	str	d0, [x8, x9, lsl #3]
 ; CELER/src/orange/univ/detail/SurfaceFunctors.hh:166
 ;             ++isect_idx_;
-	add	x8, x8, #1
+	add	x8, x9, #1
 	str	x8, [x19, #56]
 ; CELER/src/orange/univ/detail/Utils.hh:38
 ;         return distance <= max_dist_;
@@ -1181,16 +1224,17 @@ Disassembly of section __TEXT,__text:
 <L7>:
 ; CELER/src/orange/univ/detail/SurfaceFunctors.hh:164
 ;             face_[isect_idx_] = FaceId{face_idx_};
-	ldp	x8, x9, [x19, #48]
-	ldp	x10, x11, [x19, #32]
-	str	x8, [x10, x9, lsl #3]
+	ldr	x8, [x19, #32]
+	ldp	x9, x10, [x19, #48]
+	str	x9, [x8, x10, lsl #3]
 ; CELER/src/orange/univ/detail/SurfaceFunctors.hh:165
 ;             distance_[isect_idx_] = dist;
-	ldr	x8, [x19, #56]
-	str	d1, [x11, x8, lsl #3]
+	ldr	x8, [x19, #40]
+	ldr	x9, [x19, #56]
+	str	d1, [x8, x9, lsl #3]
 ; CELER/src/orange/univ/detail/SurfaceFunctors.hh:166
 ;             ++isect_idx_;
-	add	x8, x8, #1
+	add	x8, x9, #1
 	str	x8, [x19, #56]
 ; CELER/src/orange/univ/detail/Utils.hh:38
 ;         return distance <= max_dist_;
@@ -1202,16 +1246,17 @@ Disassembly of section __TEXT,__text:
 <L8>:
 ; CELER/src/orange/univ/detail/SurfaceFunctors.hh:164
 ;             face_[isect_idx_] = FaceId{face_idx_};
-	ldp	x8, x9, [x19, #48]
-	ldp	x10, x11, [x19, #32]
-	str	x8, [x10, x9, lsl #3]
+	ldr	x8, [x19, #32]
+	ldp	x9, x10, [x19, #48]
+	str	x9, [x8, x10, lsl #3]
 ; CELER/src/orange/univ/detail/SurfaceFunctors.hh:165
 ;             distance_[isect_idx_] = dist;
-	ldr	x8, [x19, #56]
-	str	d2, [x11, x8, lsl #3]
+	ldr	x8, [x19, #40]
+	ldr	x9, [x19, #56]
+	str	d2, [x8, x9, lsl #3]
 ; CELER/src/orange/univ/detail/SurfaceFunctors.hh:166
 ;             ++isect_idx_;
-	add	x8, x8, #1
+	add	x8, x9, #1
 	str	x8, [x19, #56]
 ; CELER/src/orange/univ/detail/Utils.hh:38
 ;         return distance <= max_dist_;
@@ -1223,16 +1268,17 @@ Disassembly of section __TEXT,__text:
 <L9>:
 ; CELER/src/orange/univ/detail/SurfaceFunctors.hh:164
 ;             face_[isect_idx_] = FaceId{face_idx_};
-	ldp	x8, x9, [x19, #48]
-	ldp	x10, x11, [x19, #32]
-	str	x8, [x10, x9, lsl #3]
+	ldr	x8, [x19, #32]
+	ldp	x9, x10, [x19, #48]
+	str	x9, [x8, x10, lsl #3]
 ; CELER/src/orange/univ/detail/SurfaceFunctors.hh:165
 ;             distance_[isect_idx_] = dist;
-	ldr	x8, [x19, #56]
-	str	d3, [x11, x8, lsl #3]
+	ldr	x8, [x19, #40]
+	ldr	x9, [x19, #56]
+	str	d3, [x8, x9, lsl #3]
 ; CELER/src/orange/univ/detail/SurfaceFunctors.hh:166
 ;             ++isect_idx_;
-	add	x8, x8, #1
+	add	x8, x9, #1
 	str	x8, [x19, #56]
 ; CELER/src/orange/univ/detail/SurfaceFunctors.hh:148
 ;     }
@@ -2246,4 +2292,4 @@ Disassembly of section __TEXT,__text:
 ; CELER/src/corecel/math/FerrariSolver.hh:236
 ;     }
 	b	 <L19>
-; Total code size: 6664 B
+; Total code size: 6736 B
