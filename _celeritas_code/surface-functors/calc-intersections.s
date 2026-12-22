@@ -3,16 +3,16 @@
 
 SYMBOL TABLE:
 0000000000000000 l     F __TEXT,__text ltmp0
-000000000000171c l     O __TEXT,__const lJTI1_0
-000000000000171c l     O __TEXT,__const ltmp1
-0000000000080380 l     O __LD,__compact_unwind ltmp2
+00000000000016ec l     O __TEXT,__const lJTI1_0
+00000000000016ec l     O __TEXT,__const ltmp1
+000000000007f0d8 l     O __LD,__compact_unwind ltmp2
 0000000000000000 g     F __TEXT,__text calc_intersections(celeritas::OrangeParamsData<(celeritas::Ownership)2, (celeritas::MemSpace)0> const&, celeritas::SurfacesRecord const&, celeritas::detail::CalcIntersections, celeritas::OpaqueId<celeritas::OrangeLocalSurface_, unsigned long>)
-000000000000002c  w    F __TEXT,__text decltype(auto) celeritas::LocalSurfaceVisitor::operator()<celeritas::detail::CalcIntersections&>(celeritas::detail::CalcIntersections&, celeritas::OpaqueId<celeritas::OrangeLocalSurface_, unsigned long>)
-0000000000000904  w    F __TEXT,__text void celeritas::detail::CalcIntersections::solve_and_store<celeritas::detail::QuadraticIntersectionInput>(celeritas::detail::QuadraticIntersectionInput const&, celeritas::SurfaceState)
-0000000000000c44  w    F __TEXT,__text void celeritas::detail::CalcIntersections::store_intersections<4ul>(celeritas::Array<double, 4ul> const&)
-0000000000000ac0  w    F __TEXT,__text void celeritas::detail::CalcIntersections::operator()<celeritas::Toroid>(celeritas::Toroid const&)
-0000000000000d60  w    F __TEXT,__text celeritas::FerrariSolver::operator()(celeritas::Array<double, 4ul> const&) const
-0000000000001024  w    F __TEXT,__text celeritas::FerrariSolver::operator()(celeritas::Array<double, 5ul> const&) const
+0000000000000048  w    F __TEXT,__text decltype(auto) celeritas::LocalSurfaceVisitor::operator()<celeritas::detail::CalcIntersections&>(celeritas::detail::CalcIntersections&, celeritas::OpaqueId<celeritas::OrangeLocalSurface_, unsigned long>)
+00000000000008d4  w    F __TEXT,__text void celeritas::detail::CalcIntersections::solve_and_store<celeritas::detail::QuadraticIntersectionInput>(celeritas::detail::QuadraticIntersectionInput const&, celeritas::SurfaceState)
+0000000000000c14  w    F __TEXT,__text void celeritas::detail::CalcIntersections::store_intersections<4ul>(celeritas::Array<double, 4ul> const&)
+0000000000000a90  w    F __TEXT,__text void celeritas::detail::CalcIntersections::operator()<celeritas::Toroid>(celeritas::Toroid const&)
+0000000000000d30  w    F __TEXT,__text celeritas::FerrariSolver::operator()(celeritas::Array<double, 4ul> const&) const
+0000000000000ff4  w    F __TEXT,__text celeritas::FerrariSolver::operator()(celeritas::Array<double, 5ul> const&) const
 0000000000000000         *UND* _acos
 0000000000000000         *UND* _cbrt
 0000000000000000         *UND* _cos
@@ -23,12 +23,31 @@ Disassembly of section __TEXT,__text:
 ; calc_intersections(celeritas::OrangeParamsData<(celeritas::Ownership)2, (celeritas::MemSpace)0> const&, celeritas::SurfacesRecord const&, celeritas::detail::CalcIntersections, celeritas::OpaqueId<celeritas::OrangeLocalSurface_, unsigned long>)():
 ; FILE.cc:12
 ; {
-	sub	sp, sp, #32
-	stp	x29, x30, [sp, #16]
-	add	x29, sp, #16
-; CELER/src/orange/surf/LocalSurfaceVisitor.hh:84
-;     : params_{params}, surfaces_{local_surfaces}
-	stp	x0, x1, [sp]
+	sub	sp, sp, #80
+	stp	x29, x30, [sp, #64]
+	add	x29, sp, #64
+; CELER/src/corecel/cont/Span.hh:240
+;         return static_cast<pointer>(s_.data);
+	ldr	x8, [x0, #336]
+	ldr	x9, [x0, #272]
+; CELER/src/orange/surf/LocalSurfaceVisitor.hh:98
+;     : surface_types_{params.surface_types.data()}
+	stp	x8, x9, [sp]
+; CELER/src/corecel/cont/Span.hh:240
+;         return static_cast<pointer>(s_.data);
+	ldr	x8, [x0, #320]
+; CELER/src/corecel/cont/detail/RangeImpl.hh:181
+;     CELER_CONSTEXPR_FUNCTION value_type operator*() const { return value_; }
+	ldr	x9, [x1]
+; CELER/src/orange/surf/LocalSurfaceVisitor.hh:100
+;     , reals_{params.reals.data()}
+	stp	x8, x9, [sp, #16]
+; CELER/src/corecel/cont/detail/RangeImpl.hh:181
+;     CELER_CONSTEXPR_FUNCTION value_type operator*() const { return value_; }
+	ldr	x8, [x1, #16]
+; CELER/src/orange/surf/LocalSurfaceVisitor.hh:102
+;     , real_ids_offset_{local_surfaces.data_offsets.offset()}
+	str	x8, [sp, #32]
 ; FILE.cc:14
 ;     visit_surface(calc_isect, surf_id);
 	mov	x0, sp
@@ -38,87 +57,72 @@ Disassembly of section __TEXT,__text:
 	bl	 <L0>
 ; FILE.cc:15
 ; }
-	ldp	x29, x30, [sp, #16]
-	add	sp, sp, #32
+	ldp	x29, x30, [sp, #64]
+	add	sp, sp, #80
 	ret
 
 <decltype(auto) celeritas::LocalSurfaceVisitor::operator()<celeritas::detail::CalcIntersections&>(celeritas::detail::CalcIntersections&, celeritas::OpaqueId<celeritas::OrangeLocalSurface_, unsigned long>)>:
 ; decltype(auto) celeritas::LocalSurfaceVisitor::operator()<celeritas::detail::CalcIntersections&>(celeritas::detail::CalcIntersections&, celeritas::OpaqueId<celeritas::OrangeLocalSurface_, unsigned long>)():
-; CELER/src/orange/surf/LocalSurfaceVisitor.hh:116
-;         params_.surface_types[surfaces_.types[id]]);
-	ldp	x8, x9, [x0]
-; CELER/src/corecel/cont/detail/RangeImpl.hh:209
-;         return range_iter{TraitsT::increment(value_, inc)};
-	ldr	x10, [x9]
-; CELER/src/corecel/cont/Span.hh:231
-;         return s_.data[i];
-	ldr	x11, [x8, #336]
-	add	x10, x11, x10
+; CELER/src/orange/surf/LocalSurfaceVisitor.hh:140
+;         ldg(surface_types_ + surface_types_offset_ + id.unchecked_get()));
+	ldr	x8, [x0]
+	ldr	x9, [x0, #24]
+	add	x8, x8, x9
 ; CELER/src/corecel/data/Ldg.hh:123
 ;     return *ptr;
-	ldrb	w10, [x10, x2]
+	ldrb	w8, [x8, x2]
 	sub	sp, sp, #80
 	stp	x20, x19, [sp, #48]
 	stp	x29, x30, [sp, #64]
 	add	x29, sp, #64
 	mov	x19, x1
-	adrp	x11, 0x0 <ltmp0>
-	add	x11, x11, #0
+	adrp	x9, 0x0 <ltmp0>
+	add	x9, x9, #0
 ; CELER/src/orange/surf/SurfaceTypeTraits.hh:77
 ;     switch (st)
-	adr	x12,  <L0>
-	ldrh	w13, [x11, x10, lsl #1]
-	add	x12, x12, x13, lsl #2
-	br	x12
+	adr	x10,  <L0>
+	ldrh	w11, [x9, x8, lsl #1]
+	add	x10, x10, x11, lsl #2
+	br	x10
 <L0>:
 ; CELER/src/orange/univ/detail/SurfaceFunctors.hh:110
 ;         auto on_surface = (on_face_idx_ == face_idx_) ? SurfaceState::on
-	ldr	x11, [x19, #24]
-	ldr	x10, [x19, #56]
+	ldr	x9, [x19, #24]
+	ldr	x8, [x19, #56]
 ; CELER/src/orange/univ/detail/SurfaceFunctors.hh:120
 ;             if (on_surface == SurfaceState::off)
-	cmp	x11, x10
+	cmp	x9, x8
 	b.eq	 <L5>
-; CELER/src/corecel/cont/Span.hh:240
-;         return static_cast<pointer>(s_.data);
-	ldr	x11, [x8, #320]
-; CELER/src/corecel/cont/Span.hh:231
-;         return s_.data[i];
-	ldr	x8, [x8, #272]
-; CELER/src/corecel/cont/detail/RangeImpl.hh:209
-;         return range_iter{TraitsT::increment(value_, inc)};
-	ldr	x9, [x9, #16]
-; CELER/src/corecel/cont/Span.hh:231
-;         return s_.data[i];
-	add	x8, x8, x9, lsl #3
+; CELER/src/orange/surf/LocalSurfaceVisitor.hh:158
+;     auto storage_span = typename Reals::SpanConstT{reals_ + *offset, size};
+	ldp	x10, x9, [x0, #8]
+; CELER/src/orange/surf/LocalSurfaceVisitor.hh:155
+;     RealIdT offset = ldg(real_ids_ + real_ids_offset_ + id.unchecked_get());
+	ldr	x11, [x0, #32]
+	add	x10, x10, x11, lsl #3
+; CELER/src/corecel/data/Ldg.hh:123
+;     return *ptr;
+	ldr	x10, [x10, x2, lsl #3]
+	ldr	d0, [x9, x10, lsl #3]
+; CELER/src/orange/univ/detail/SurfaceFunctors.hh:123
+;                 this->solve_and_store(surf.calc_intersection_input(pos_, dir_),
+	ldp	x9, x10, [x19, #8]
+; CELER/src/orange/surf/PlaneAligned.hh:173
+;     return x[to_int(T)];
+	ldr	d1, [x9]
+	ldr	d2, [x10]
+	b	 <L1>
+; CELER/src/orange/surf/LocalSurfaceVisitor.hh:155
+;     RealIdT offset = ldg(real_ids_ + real_ids_offset_ + id.unchecked_get());
+	ldr	x8, [x0, #32]
+	ldp	x9, x10, [x0, #8]
+	add	x8, x9, x8, lsl #3
 ; CELER/src/corecel/data/Ldg.hh:123
 ;     return *ptr;
 	ldr	x8, [x8, x2, lsl #3]
-	ldr	d0, [x11, x8, lsl #3]
-; CELER/src/orange/univ/detail/SurfaceFunctors.hh:123
-;                 this->solve_and_store(surf.calc_intersection_input(pos_, dir_),
-	ldp	x8, x9, [x19, #8]
-; CELER/src/orange/surf/PlaneAligned.hh:173
-;     return x[to_int(T)];
-	ldr	d1, [x8]
-	ldr	d2, [x9]
-	b	 <L1>
-; CELER/src/corecel/cont/detail/RangeImpl.hh:209
-;         return range_iter{TraitsT::increment(value_, inc)};
-	ldr	x9, [x9, #16]
-; CELER/src/corecel/cont/Span.hh:231
-;         return s_.data[i];
-	ldr	x10, [x8, #272]
-	add	x9, x10, x9, lsl #3
-; CELER/src/corecel/data/Ldg.hh:123
-;     return *ptr;
-	ldr	x9, [x9, x2, lsl #3]
-; CELER/src/corecel/cont/Span.hh:240
-;         return static_cast<pointer>(s_.data);
-	ldr	x8, [x8, #320]
-; CELER/src/corecel/data/Collection.hh:580
-;     return {data + ps.begin()->unchecked_get(),
-	add	x8, x8, x9, lsl #3
+; CELER/src/orange/surf/LocalSurfaceVisitor.hh:158
+;     auto storage_span = typename Reals::SpanConstT{reals_ + *offset, size};
+	add	x8, x10, x8, lsl #3
 ; CELER/src/corecel/data/Ldg.hh:123
 ;     return *ptr;
 	ldp	d0, d1, [x8]
@@ -208,22 +212,17 @@ Disassembly of section __TEXT,__text:
 ;             this->solve_and_store(surf.calc_intersection_input(pos_, dir_),
 	stp	d24, d1, [sp]
 	b	 <L12>
-; CELER/src/corecel/cont/detail/RangeImpl.hh:209
-;         return range_iter{TraitsT::increment(value_, inc)};
-	ldr	x9, [x9, #16]
-; CELER/src/corecel/cont/Span.hh:231
-;         return s_.data[i];
-	ldr	x10, [x8, #272]
-	add	x9, x10, x9, lsl #3
+; CELER/src/orange/surf/LocalSurfaceVisitor.hh:155
+;     RealIdT offset = ldg(real_ids_ + real_ids_offset_ + id.unchecked_get());
+	ldr	x8, [x0, #32]
+	ldp	x9, x10, [x0, #8]
+	add	x8, x9, x8, lsl #3
 ; CELER/src/corecel/data/Ldg.hh:123
 ;     return *ptr;
-	ldr	x9, [x9, x2, lsl #3]
-; CELER/src/corecel/cont/Span.hh:240
-;         return static_cast<pointer>(s_.data);
-	ldr	x8, [x8, #320]
-; CELER/src/corecel/data/Collection.hh:580
-;     return {data + ps.begin()->unchecked_get(),
-	add	x8, x8, x9, lsl #3
+	ldr	x8, [x8, x2, lsl #3]
+; CELER/src/orange/surf/LocalSurfaceVisitor.hh:158
+;     auto storage_span = typename Reals::SpanConstT{reals_ + *offset, size};
+	add	x8, x10, x8, lsl #3
 ; CELER/src/corecel/data/Ldg.hh:123
 ;     return *ptr;
 	ldp	d0, d1, [x8]
@@ -286,22 +285,17 @@ Disassembly of section __TEXT,__text:
 ; CELER/src/orange/surf/ConeAligned.hh:238
 ;     real_type c = (-tsq_ * ipow<2>(x)) + ipow<2>(y) + ipow<2>(z);
 	b	 <L9>
-; CELER/src/corecel/cont/detail/RangeImpl.hh:209
-;         return range_iter{TraitsT::increment(value_, inc)};
-	ldr	x9, [x9, #16]
-; CELER/src/corecel/cont/Span.hh:231
-;         return s_.data[i];
-	ldr	x10, [x8, #272]
-	add	x9, x10, x9, lsl #3
+; CELER/src/orange/surf/LocalSurfaceVisitor.hh:155
+;     RealIdT offset = ldg(real_ids_ + real_ids_offset_ + id.unchecked_get());
+	ldr	x8, [x0, #32]
+	ldp	x9, x10, [x0, #8]
+	add	x8, x9, x8, lsl #3
 ; CELER/src/corecel/data/Ldg.hh:123
 ;     return *ptr;
-	ldr	x9, [x9, x2, lsl #3]
-; CELER/src/corecel/cont/Span.hh:240
-;         return static_cast<pointer>(s_.data);
-	ldr	x8, [x8, #320]
-; CELER/src/corecel/data/Collection.hh:580
-;     return {data + ps.begin()->unchecked_get(),
-	add	x8, x8, x9, lsl #3
+	ldr	x8, [x8, x2, lsl #3]
+; CELER/src/orange/surf/LocalSurfaceVisitor.hh:158
+;     auto storage_span = typename Reals::SpanConstT{reals_ + *offset, size};
+	add	x8, x10, x8, lsl #3
 ; CELER/src/corecel/data/Ldg.hh:123
 ;     return *ptr;
 	ldp	d0, d1, [x8]
@@ -348,22 +342,15 @@ Disassembly of section __TEXT,__text:
 	str	x8, [sp]
 	str	d5, [sp, #8]
 	b	 <L12>
-; CELER/src/corecel/cont/detail/RangeImpl.hh:209
-;         return range_iter{TraitsT::increment(value_, inc)};
-	ldr	x9, [x9, #16]
-; CELER/src/corecel/cont/Span.hh:231
-;         return s_.data[i];
-	ldr	x10, [x8, #272]
-	add	x9, x10, x9, lsl #3
+; CELER/src/orange/surf/LocalSurfaceVisitor.hh:155
+;     RealIdT offset = ldg(real_ids_ + real_ids_offset_ + id.unchecked_get());
+	ldr	x8, [x0, #32]
+	ldp	x9, x10, [x0, #8]
+	add	x8, x9, x8, lsl #3
 ; CELER/src/corecel/data/Ldg.hh:123
 ;     return *ptr;
-	ldr	x9, [x9, x2, lsl #3]
-; CELER/src/corecel/cont/Span.hh:240
-;         return static_cast<pointer>(s_.data);
-	ldr	x8, [x8, #320]
-; CELER/src/corecel/data/Ldg.hh:123
-;     return *ptr;
-	ldr	d0, [x8, x9, lsl #3]
+	ldr	x8, [x8, x2, lsl #3]
+	ldr	d0, [x10, x8, lsl #3]
 ; CELER/src/orange/univ/detail/SurfaceFunctors.hh:110
 ;         auto on_surface = (on_face_idx_ == face_idx_) ? SurfaceState::on
 	ldr	x8, [x19, #24]
@@ -387,22 +374,17 @@ Disassembly of section __TEXT,__text:
 ;     real_type const u = pos[to_int(U)];
 	ldr	d3, [x8, #8]
 	b	 <L7>
-; CELER/src/corecel/cont/detail/RangeImpl.hh:209
-;         return range_iter{TraitsT::increment(value_, inc)};
-	ldr	x9, [x9, #16]
-; CELER/src/corecel/cont/Span.hh:231
-;         return s_.data[i];
-	ldr	x10, [x8, #272]
-	add	x9, x10, x9, lsl #3
+; CELER/src/orange/surf/LocalSurfaceVisitor.hh:155
+;     RealIdT offset = ldg(real_ids_ + real_ids_offset_ + id.unchecked_get());
+	ldr	x8, [x0, #32]
+	ldp	x9, x10, [x0, #8]
+	add	x8, x9, x8, lsl #3
 ; CELER/src/corecel/data/Ldg.hh:123
 ;     return *ptr;
-	ldr	x9, [x9, x2, lsl #3]
-; CELER/src/corecel/cont/Span.hh:240
-;         return static_cast<pointer>(s_.data);
-	ldr	x8, [x8, #320]
-; CELER/src/corecel/data/Collection.hh:580
-;     return {data + ps.begin()->unchecked_get(),
-	add	x8, x8, x9, lsl #3
+	ldr	x8, [x8, x2, lsl #3]
+; CELER/src/orange/surf/LocalSurfaceVisitor.hh:158
+;     auto storage_span = typename Reals::SpanConstT{reals_ + *offset, size};
+	add	x8, x10, x8, lsl #3
 ; CELER/src/corecel/data/Ldg.hh:123
 ;     return *ptr;
 	ldp	d0, d1, [x8]
@@ -460,22 +442,17 @@ Disassembly of section __TEXT,__text:
 ;     real_type c = (-tsq_ * ipow<2>(x)) + ipow<2>(y) + ipow<2>(z);
 	fmsub	d0, d3, d0, d1
 	b	 <L8>
-; CELER/src/corecel/cont/detail/RangeImpl.hh:209
-;         return range_iter{TraitsT::increment(value_, inc)};
-	ldr	x9, [x9, #16]
-; CELER/src/corecel/cont/Span.hh:231
-;         return s_.data[i];
-	ldr	x10, [x8, #272]
-	add	x9, x10, x9, lsl #3
+; CELER/src/orange/surf/LocalSurfaceVisitor.hh:155
+;     RealIdT offset = ldg(real_ids_ + real_ids_offset_ + id.unchecked_get());
+	ldr	x8, [x0, #32]
+	ldp	x9, x10, [x0, #8]
+	add	x8, x9, x8, lsl #3
 ; CELER/src/corecel/data/Ldg.hh:123
 ;     return *ptr;
-	ldr	x9, [x9, x2, lsl #3]
-; CELER/src/corecel/cont/Span.hh:240
-;         return static_cast<pointer>(s_.data);
-	ldr	x8, [x8, #320]
-; CELER/src/corecel/data/Collection.hh:580
-;     return {data + ps.begin()->unchecked_get(),
-	add	x8, x8, x9, lsl #3
+	ldr	x8, [x8, x2, lsl #3]
+; CELER/src/orange/surf/LocalSurfaceVisitor.hh:158
+;     auto storage_span = typename Reals::SpanConstT{reals_ + *offset, size};
+	add	x8, x10, x8, lsl #3
 ; CELER/src/corecel/data/Ldg.hh:123
 ;     return *ptr;
 	ldp	d0, d1, [x8]
@@ -513,54 +490,44 @@ Disassembly of section __TEXT,__text:
 	b	 <L10>
 ; CELER/src/orange/univ/detail/SurfaceFunctors.hh:110
 ;         auto on_surface = (on_face_idx_ == face_idx_) ? SurfaceState::on
-	ldr	x11, [x19, #24]
-	ldr	x10, [x19, #56]
+	ldr	x9, [x19, #24]
+	ldr	x8, [x19, #56]
 ; CELER/src/orange/univ/detail/SurfaceFunctors.hh:120
 ;             if (on_surface == SurfaceState::off)
-	cmp	x11, x10
+	cmp	x9, x8
 	b.eq	 <L5>
-; CELER/src/corecel/cont/Span.hh:240
-;         return static_cast<pointer>(s_.data);
-	ldr	x11, [x8, #320]
-; CELER/src/corecel/cont/Span.hh:231
-;         return s_.data[i];
-	ldr	x8, [x8, #272]
-; CELER/src/corecel/cont/detail/RangeImpl.hh:209
-;         return range_iter{TraitsT::increment(value_, inc)};
-	ldr	x9, [x9, #16]
-; CELER/src/corecel/cont/Span.hh:231
-;         return s_.data[i];
-	add	x8, x8, x9, lsl #3
+; CELER/src/orange/surf/LocalSurfaceVisitor.hh:158
+;     auto storage_span = typename Reals::SpanConstT{reals_ + *offset, size};
+	ldp	x10, x9, [x0, #8]
+; CELER/src/orange/surf/LocalSurfaceVisitor.hh:155
+;     RealIdT offset = ldg(real_ids_ + real_ids_offset_ + id.unchecked_get());
+	ldr	x11, [x0, #32]
+	add	x10, x10, x11, lsl #3
 ; CELER/src/corecel/data/Ldg.hh:123
 ;     return *ptr;
-	ldr	x8, [x8, x2, lsl #3]
-	ldr	d0, [x11, x8, lsl #3]
+	ldr	x10, [x10, x2, lsl #3]
+	ldr	d0, [x9, x10, lsl #3]
 ; CELER/src/orange/univ/detail/SurfaceFunctors.hh:123
 ;                 this->solve_and_store(surf.calc_intersection_input(pos_, dir_),
-	ldp	x8, x9, [x19, #8]
+	ldp	x9, x10, [x19, #8]
 ; CELER/src/orange/surf/PlaneAligned.hh:173
 ;     return x[to_int(T)];
-	ldr	d1, [x8, #16]
-	ldr	d2, [x9, #16]
+	ldr	d1, [x9, #16]
+	ldr	d2, [x10, #16]
 ; CELER/src/orange/surf/detail/PlanarSolver.hh:33
 ;     real_type const dist = (input.displacement - input.dot_pos) / input.dot_dir;
 	b	 <L1>
-; CELER/src/corecel/cont/detail/RangeImpl.hh:209
-;         return range_iter{TraitsT::increment(value_, inc)};
-	ldr	x9, [x9, #16]
-; CELER/src/corecel/cont/Span.hh:231
-;         return s_.data[i];
-	ldr	x10, [x8, #272]
-	add	x9, x10, x9, lsl #3
+; CELER/src/orange/surf/LocalSurfaceVisitor.hh:155
+;     RealIdT offset = ldg(real_ids_ + real_ids_offset_ + id.unchecked_get());
+	ldr	x8, [x0, #32]
+	ldp	x9, x10, [x0, #8]
+	add	x8, x9, x8, lsl #3
 ; CELER/src/corecel/data/Ldg.hh:123
 ;     return *ptr;
-	ldr	x9, [x9, x2, lsl #3]
-; CELER/src/corecel/cont/Span.hh:240
-;         return static_cast<pointer>(s_.data);
-	ldr	x8, [x8, #320]
-; CELER/src/corecel/data/Collection.hh:580
-;     return {data + ps.begin()->unchecked_get(),
-	add	x8, x8, x9, lsl #3
+	ldr	x8, [x8, x2, lsl #3]
+; CELER/src/orange/surf/LocalSurfaceVisitor.hh:158
+;     auto storage_span = typename Reals::SpanConstT{reals_ + *offset, size};
+	add	x8, x10, x8, lsl #3
 ; CELER/src/corecel/data/Ldg.hh:123
 ;     return *ptr;
 	ldp	d0, d1, [x8]
@@ -630,40 +597,35 @@ Disassembly of section __TEXT,__text:
 	b	 <L12>
 ; CELER/src/orange/univ/detail/SurfaceFunctors.hh:110
 ;         auto on_surface = (on_face_idx_ == face_idx_) ? SurfaceState::on
-	ldr	x11, [x19, #24]
-	ldr	x10, [x19, #56]
+	ldr	x9, [x19, #24]
+	ldr	x8, [x19, #56]
 ; CELER/src/orange/univ/detail/SurfaceFunctors.hh:120
 ;             if (on_surface == SurfaceState::off)
-	cmp	x11, x10
+	cmp	x9, x8
 	b.eq	 <L5>
-; CELER/src/corecel/cont/Span.hh:240
-;         return static_cast<pointer>(s_.data);
-	ldr	x11, [x8, #320]
-; CELER/src/corecel/cont/Span.hh:231
-;         return s_.data[i];
-	ldr	x8, [x8, #272]
-; CELER/src/corecel/cont/detail/RangeImpl.hh:209
-;         return range_iter{TraitsT::increment(value_, inc)};
-	ldr	x9, [x9, #16]
-; CELER/src/corecel/cont/Span.hh:231
-;         return s_.data[i];
-	add	x8, x8, x9, lsl #3
+; CELER/src/orange/surf/LocalSurfaceVisitor.hh:158
+;     auto storage_span = typename Reals::SpanConstT{reals_ + *offset, size};
+	ldp	x10, x9, [x0, #8]
+; CELER/src/orange/surf/LocalSurfaceVisitor.hh:155
+;     RealIdT offset = ldg(real_ids_ + real_ids_offset_ + id.unchecked_get());
+	ldr	x11, [x0, #32]
+	add	x10, x10, x11, lsl #3
 ; CELER/src/corecel/data/Ldg.hh:123
 ;     return *ptr;
-	ldr	x8, [x8, x2, lsl #3]
-; CELER/src/corecel/data/Collection.hh:580
-;     return {data + ps.begin()->unchecked_get(),
-	add	x8, x11, x8, lsl #3
+	ldr	x10, [x10, x2, lsl #3]
+; CELER/src/orange/surf/LocalSurfaceVisitor.hh:158
+;     auto storage_span = typename Reals::SpanConstT{reals_ + *offset, size};
+	add	x9, x9, x10, lsl #3
 ; CELER/src/corecel/data/Ldg.hh:123
 ;     return *ptr;
-	ldp	d1, d0, [x8]
+	ldp	d1, d0, [x9]
 ; CELER/src/orange/univ/detail/SurfaceFunctors.hh:123
 ;                 this->solve_and_store(surf.calc_intersection_input(pos_, dir_),
-	ldp	x9, x11, [x19, #8]
+	ldp	x10, x11, [x19, #8]
 	movi.2d	v2, #0000000000000000
 ; CELER/src/corecel/math/ArrayUtils.hh:124
 ;         result = fma(x[i], y[i], result);
-	ldp	d3, d4, [x9]
+	ldp	d3, d4, [x10]
 ; CELER/src/corecel/math/Algorithms.hh:550
 ;     return fma(a, b, y);
 	fmadd	d3, d1, d3, d2
@@ -675,13 +637,13 @@ Disassembly of section __TEXT,__text:
 	fmadd	d1, d1, d5, d2
 ; CELER/src/corecel/data/Ldg.hh:123
 ;     return *ptr;
-	ldp	d2, d5, [x8, #16]
+	ldp	d2, d5, [x9, #16]
 ; CELER/src/corecel/math/Algorithms.hh:550
 ;     return fma(a, b, y);
 	fmadd	d3, d0, d4, d3
 ; CELER/src/corecel/math/ArrayUtils.hh:124
 ;         result = fma(x[i], y[i], result);
-	ldr	d4, [x9, #16]
+	ldr	d4, [x10, #16]
 ; CELER/src/corecel/math/Algorithms.hh:550
 ;     return fma(a, b, y);
 	fmadd	d3, d2, d4, d3
@@ -699,22 +661,15 @@ Disassembly of section __TEXT,__text:
 ; CELER/src/orange/surf/detail/PlanarSolver.hh:36
 ;     return {valid ? dist : no_intersection()};
 	b	 <L2>
-; CELER/src/corecel/cont/detail/RangeImpl.hh:209
-;         return range_iter{TraitsT::increment(value_, inc)};
-	ldr	x9, [x9, #16]
-; CELER/src/corecel/cont/Span.hh:231
-;         return s_.data[i];
-	ldr	x10, [x8, #272]
-	add	x9, x10, x9, lsl #3
+; CELER/src/orange/surf/LocalSurfaceVisitor.hh:155
+;     RealIdT offset = ldg(real_ids_ + real_ids_offset_ + id.unchecked_get());
+	ldr	x8, [x0, #32]
+	ldp	x9, x10, [x0, #8]
+	add	x8, x9, x8, lsl #3
 ; CELER/src/corecel/data/Ldg.hh:123
 ;     return *ptr;
-	ldr	x9, [x9, x2, lsl #3]
-; CELER/src/corecel/cont/Span.hh:240
-;         return static_cast<pointer>(s_.data);
-	ldr	x8, [x8, #320]
-; CELER/src/corecel/data/Ldg.hh:123
-;     return *ptr;
-	ldr	d0, [x8, x9, lsl #3]
+	ldr	x8, [x8, x2, lsl #3]
+	ldr	d0, [x10, x8, lsl #3]
 ; CELER/src/orange/univ/detail/SurfaceFunctors.hh:110
 ;         auto on_surface = (on_face_idx_ == face_idx_) ? SurfaceState::on
 	ldr	x8, [x19, #24]
@@ -753,58 +708,53 @@ Disassembly of section __TEXT,__text:
 	b	 <L11>
 ; CELER/src/orange/univ/detail/SurfaceFunctors.hh:110
 ;         auto on_surface = (on_face_idx_ == face_idx_) ? SurfaceState::on
-	ldr	x11, [x19, #24]
-	ldr	x10, [x19, #56]
+	ldr	x9, [x19, #24]
+	ldr	x8, [x19, #56]
 ; CELER/src/orange/univ/detail/SurfaceFunctors.hh:120
 ;             if (on_surface == SurfaceState::off)
-	cmp	x11, x10
+	cmp	x9, x8
 	b.eq	 <L5>
-; CELER/src/corecel/cont/Span.hh:240
-;         return static_cast<pointer>(s_.data);
-	ldr	x11, [x8, #320]
-; CELER/src/corecel/cont/Span.hh:231
-;         return s_.data[i];
-	ldr	x8, [x8, #272]
-; CELER/src/corecel/cont/detail/RangeImpl.hh:209
-;         return range_iter{TraitsT::increment(value_, inc)};
-	ldr	x9, [x9, #16]
-; CELER/src/corecel/cont/Span.hh:231
-;         return s_.data[i];
-	add	x8, x8, x9, lsl #3
+; CELER/src/orange/surf/LocalSurfaceVisitor.hh:158
+;     auto storage_span = typename Reals::SpanConstT{reals_ + *offset, size};
+	ldp	x10, x9, [x0, #8]
+; CELER/src/orange/surf/LocalSurfaceVisitor.hh:155
+;     RealIdT offset = ldg(real_ids_ + real_ids_offset_ + id.unchecked_get());
+	ldr	x11, [x0, #32]
+	add	x10, x10, x11, lsl #3
 ; CELER/src/corecel/data/Ldg.hh:123
 ;     return *ptr;
-	ldr	x8, [x8, x2, lsl #3]
-	ldr	d0, [x11, x8, lsl #3]
+	ldr	x10, [x10, x2, lsl #3]
+	ldr	d0, [x9, x10, lsl #3]
 ; CELER/src/orange/univ/detail/SurfaceFunctors.hh:123
 ;                 this->solve_and_store(surf.calc_intersection_input(pos_, dir_),
-	ldp	x8, x9, [x19, #8]
+	ldp	x9, x10, [x19, #8]
 ; CELER/src/orange/surf/PlaneAligned.hh:173
 ;     return x[to_int(T)];
-	ldr	d1, [x8, #8]
-	ldr	d2, [x9, #8]
+	ldr	d1, [x9, #8]
+	ldr	d2, [x10, #8]
 <L1>:
 	fsub	d0, d0, d1
 	fdiv	d0, d0, d2
 <L2>:
 	fcmp	d0, #0.0
-	mov	x8, #9218868437227405312 ; =0x7ff0000000000000
-	fmov	d1, x8
+	mov	x9, #9218868437227405312 ; =0x7ff0000000000000
+	fmov	d1, x9
 	fcsel	d0, d1, d0, le
 	ldr	d1, [x19]
 	fcmp	d0, d1
 	b.ls	 <L3>
-	add	x8, x10, #1
+	add	x8, x8, #1
 	str	x8, [x19, #56]
-; CELER/src/orange/surf/LocalSurfaceVisitor.hh:110
+; CELER/src/orange/surf/LocalSurfaceVisitor.hh:134
 ;     return visit_surface_type(
 	ldp	x29, x30, [sp, #64]
 	ldp	x20, x19, [sp, #48]
 	add	sp, sp, #80
 	ret
 <L3>:
-	ldr	x8, [x19, #32]
-	ldr	x9, [x19, #64]
-	str	x10, [x8, x9, lsl #3]
+	ldr	x9, [x19, #32]
+	ldr	x10, [x19, #64]
+	str	x8, [x9, x10, lsl #3]
 	ldr	x9, [x19, #40]
 	ldr	x8, [x19, #64]
 	str	d0, [x9, x8, lsl #3]
@@ -815,32 +765,27 @@ Disassembly of section __TEXT,__text:
 <L4>:
 	add	x8, x8, #1
 	str	x8, [x19, #64]
-	ldr	x11, [x19, #56]
+	ldr	x9, [x19, #56]
 <L5>:
-	add	x8, x11, #1
+	add	x8, x9, #1
 	str	x8, [x19, #56]
-; CELER/src/orange/surf/LocalSurfaceVisitor.hh:110
+; CELER/src/orange/surf/LocalSurfaceVisitor.hh:134
 ;     return visit_surface_type(
 	ldp	x29, x30, [sp, #64]
 	ldp	x20, x19, [sp, #48]
 	add	sp, sp, #80
 	ret
-; CELER/src/corecel/cont/detail/RangeImpl.hh:209
-;         return range_iter{TraitsT::increment(value_, inc)};
-	ldr	x9, [x9, #16]
-; CELER/src/corecel/cont/Span.hh:231
-;         return s_.data[i];
-	ldr	x10, [x8, #272]
-	add	x9, x10, x9, lsl #3
+; CELER/src/orange/surf/LocalSurfaceVisitor.hh:155
+;     RealIdT offset = ldg(real_ids_ + real_ids_offset_ + id.unchecked_get());
+	ldr	x8, [x0, #32]
+	ldp	x9, x10, [x0, #8]
+	add	x8, x9, x8, lsl #3
 ; CELER/src/corecel/data/Ldg.hh:123
 ;     return *ptr;
-	ldr	x9, [x9, x2, lsl #3]
-; CELER/src/corecel/cont/Span.hh:240
-;         return static_cast<pointer>(s_.data);
-	ldr	x8, [x8, #320]
-; CELER/src/corecel/data/Collection.hh:580
-;     return {data + ps.begin()->unchecked_get(),
-	add	x8, x8, x9, lsl #3
+	ldr	x8, [x8, x2, lsl #3]
+; CELER/src/orange/surf/LocalSurfaceVisitor.hh:158
+;     auto storage_span = typename Reals::SpanConstT{reals_ + *offset, size};
+	add	x8, x10, x8, lsl #3
 ; CELER/src/corecel/data/Ldg.hh:123
 ;     return *ptr;
 	ldr	q0, [x8]
@@ -859,34 +804,27 @@ Disassembly of section __TEXT,__text:
 ; CELER/src/orange/surf/Toroid.hh:169
 ;     : origin_{data[0], data[1], data[2]}, r_{data[3]}, a_{data[4]}, b_{data[5]}
 	str	q0, [sp, #32]
-; CELER/src/orange/surf/LocalSurfaceVisitor.hh:114
+; CELER/src/orange/surf/LocalSurfaceVisitor.hh:138
 ;             return func(this->make_surface<S>(id));
 	mov	x1, sp
 	mov	x0, x19
 <L6>:
 	bl	 <L6>
-; CELER/src/orange/surf/LocalSurfaceVisitor.hh:110
+; CELER/src/orange/surf/LocalSurfaceVisitor.hh:134
 ;     return visit_surface_type(
 	ldp	x29, x30, [sp, #64]
 	ldp	x20, x19, [sp, #48]
 	add	sp, sp, #80
 	ret
-; CELER/src/corecel/cont/detail/RangeImpl.hh:209
-;         return range_iter{TraitsT::increment(value_, inc)};
-	ldr	x9, [x9, #16]
-; CELER/src/corecel/cont/Span.hh:231
-;         return s_.data[i];
-	ldr	x10, [x8, #272]
-	add	x9, x10, x9, lsl #3
+; CELER/src/orange/surf/LocalSurfaceVisitor.hh:155
+;     RealIdT offset = ldg(real_ids_ + real_ids_offset_ + id.unchecked_get());
+	ldr	x8, [x0, #32]
+	ldp	x9, x10, [x0, #8]
+	add	x8, x9, x8, lsl #3
 ; CELER/src/corecel/data/Ldg.hh:123
 ;     return *ptr;
-	ldr	x9, [x9, x2, lsl #3]
-; CELER/src/corecel/cont/Span.hh:240
-;         return static_cast<pointer>(s_.data);
-	ldr	x8, [x8, #320]
-; CELER/src/corecel/data/Ldg.hh:123
-;     return *ptr;
-	ldr	d0, [x8, x9, lsl #3]
+	ldr	x8, [x8, x2, lsl #3]
+	ldr	d0, [x10, x8, lsl #3]
 ; CELER/src/orange/univ/detail/SurfaceFunctors.hh:110
 ;         auto on_surface = (on_face_idx_ == face_idx_) ? SurfaceState::on
 	ldr	x8, [x19, #24]
@@ -920,22 +858,17 @@ Disassembly of section __TEXT,__text:
 	fsub	d0, d3, d0
 	stp	d1, d2, [sp]
 	b	 <L12>
-; CELER/src/corecel/cont/detail/RangeImpl.hh:209
-;         return range_iter{TraitsT::increment(value_, inc)};
-	ldr	x9, [x9, #16]
-; CELER/src/corecel/cont/Span.hh:231
-;         return s_.data[i];
-	ldr	x10, [x8, #272]
-	add	x9, x10, x9, lsl #3
+; CELER/src/orange/surf/LocalSurfaceVisitor.hh:155
+;     RealIdT offset = ldg(real_ids_ + real_ids_offset_ + id.unchecked_get());
+	ldr	x8, [x0, #32]
+	ldp	x9, x10, [x0, #8]
+	add	x8, x9, x8, lsl #3
 ; CELER/src/corecel/data/Ldg.hh:123
 ;     return *ptr;
-	ldr	x9, [x9, x2, lsl #3]
-; CELER/src/corecel/cont/Span.hh:240
-;         return static_cast<pointer>(s_.data);
-	ldr	x8, [x8, #320]
-; CELER/src/corecel/data/Collection.hh:580
-;     return {data + ps.begin()->unchecked_get(),
-	add	x8, x8, x9, lsl #3
+	ldr	x8, [x8, x2, lsl #3]
+; CELER/src/orange/surf/LocalSurfaceVisitor.hh:158
+;     auto storage_span = typename Reals::SpanConstT{reals_ + *offset, size};
+	add	x8, x10, x8, lsl #3
 ; CELER/src/corecel/data/Ldg.hh:123
 ;     return *ptr;
 	ldp	d0, d1, [x8]
@@ -998,22 +931,15 @@ Disassembly of section __TEXT,__text:
 	fadd	d0, d1, d0
 	str	d7, [sp]
 	b	 <L11>
-; CELER/src/corecel/cont/detail/RangeImpl.hh:209
-;         return range_iter{TraitsT::increment(value_, inc)};
-	ldr	x9, [x9, #16]
-; CELER/src/corecel/cont/Span.hh:231
-;         return s_.data[i];
-	ldr	x10, [x8, #272]
-	add	x9, x10, x9, lsl #3
+; CELER/src/orange/surf/LocalSurfaceVisitor.hh:155
+;     RealIdT offset = ldg(real_ids_ + real_ids_offset_ + id.unchecked_get());
+	ldr	x8, [x0, #32]
+	ldp	x9, x10, [x0, #8]
+	add	x8, x9, x8, lsl #3
 ; CELER/src/corecel/data/Ldg.hh:123
 ;     return *ptr;
-	ldr	x9, [x9, x2, lsl #3]
-; CELER/src/corecel/cont/Span.hh:240
-;         return static_cast<pointer>(s_.data);
-	ldr	x8, [x8, #320]
-; CELER/src/corecel/data/Ldg.hh:123
-;     return *ptr;
-	ldr	d0, [x8, x9, lsl #3]
+	ldr	x8, [x8, x2, lsl #3]
+	ldr	d0, [x10, x8, lsl #3]
 ; CELER/src/orange/univ/detail/SurfaceFunctors.hh:110
 ;         auto on_surface = (on_face_idx_ == face_idx_) ? SurfaceState::on
 	ldr	x8, [x19, #24]
@@ -1053,22 +979,17 @@ Disassembly of section __TEXT,__text:
 ;             this->solve_and_store(surf.calc_intersection_input(pos_, dir_),
 	str	d1, [sp]
 	b	 <L11>
-; CELER/src/corecel/cont/detail/RangeImpl.hh:209
-;         return range_iter{TraitsT::increment(value_, inc)};
-	ldr	x9, [x9, #16]
-; CELER/src/corecel/cont/Span.hh:231
-;         return s_.data[i];
-	ldr	x10, [x8, #272]
-	add	x9, x10, x9, lsl #3
+; CELER/src/orange/surf/LocalSurfaceVisitor.hh:155
+;     RealIdT offset = ldg(real_ids_ + real_ids_offset_ + id.unchecked_get());
+	ldr	x8, [x0, #32]
+	ldp	x9, x10, [x0, #8]
+	add	x8, x9, x8, lsl #3
 ; CELER/src/corecel/data/Ldg.hh:123
 ;     return *ptr;
-	ldr	x9, [x9, x2, lsl #3]
-; CELER/src/corecel/cont/Span.hh:240
-;         return static_cast<pointer>(s_.data);
-	ldr	x8, [x8, #320]
-; CELER/src/corecel/data/Collection.hh:580
-;     return {data + ps.begin()->unchecked_get(),
-	add	x8, x8, x9, lsl #3
+	ldr	x8, [x8, x2, lsl #3]
+; CELER/src/orange/surf/LocalSurfaceVisitor.hh:158
+;     auto storage_span = typename Reals::SpanConstT{reals_ + *offset, size};
+	add	x8, x10, x8, lsl #3
 ; CELER/src/corecel/data/Ldg.hh:123
 ;     return *ptr;
 	ldp	d0, d1, [x8]
@@ -1121,28 +1042,23 @@ Disassembly of section __TEXT,__text:
 	ldr	x8, [x19, #56]
 	add	x8, x8, #1
 	str	x8, [x19, #56]
-; CELER/src/orange/surf/LocalSurfaceVisitor.hh:110
+; CELER/src/orange/surf/LocalSurfaceVisitor.hh:134
 ;     return visit_surface_type(
 	ldp	x29, x30, [sp, #64]
 	ldp	x20, x19, [sp, #48]
 	add	sp, sp, #80
 	ret
-; CELER/src/corecel/cont/detail/RangeImpl.hh:209
-;         return range_iter{TraitsT::increment(value_, inc)};
-	ldr	x9, [x9, #16]
-; CELER/src/corecel/cont/Span.hh:231
-;         return s_.data[i];
-	ldr	x10, [x8, #272]
-	add	x9, x10, x9, lsl #3
+; CELER/src/orange/surf/LocalSurfaceVisitor.hh:155
+;     RealIdT offset = ldg(real_ids_ + real_ids_offset_ + id.unchecked_get());
+	ldr	x8, [x0, #32]
+	ldp	x9, x10, [x0, #8]
+	add	x8, x9, x8, lsl #3
 ; CELER/src/corecel/data/Ldg.hh:123
 ;     return *ptr;
-	ldr	x9, [x9, x2, lsl #3]
-; CELER/src/corecel/cont/Span.hh:240
-;         return static_cast<pointer>(s_.data);
-	ldr	x8, [x8, #320]
-; CELER/src/corecel/data/Collection.hh:580
-;     return {data + ps.begin()->unchecked_get(),
-	add	x8, x8, x9, lsl #3
+	ldr	x8, [x8, x2, lsl #3]
+; CELER/src/orange/surf/LocalSurfaceVisitor.hh:158
+;     auto storage_span = typename Reals::SpanConstT{reals_ + *offset, size};
+	add	x8, x10, x8, lsl #3
 ; CELER/src/corecel/data/Ldg.hh:123
 ;     return *ptr;
 	ldp	d0, d1, [x8]
@@ -2792,4 +2708,4 @@ Disassembly of section __TEXT,__text:
 ; CELER/src/corecel/math/FerrariSolver.hh:236
 ;     }
 	b	 <L19>
-; Total code size: 7720 B
+; Total code size: 7672 B
