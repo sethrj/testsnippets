@@ -3,15 +3,15 @@
 
 SYMBOL TABLE:
 0000000000000000 l     F __TEXT,__text ltmp0
-00000000000013d8 l     O __TEXT,__const lJTI1_0
-00000000000013d8 l     O __TEXT,__const ltmp1
-000000000007b998 l     O __LD,__compact_unwind ltmp2
+00000000000013b4 l     O __TEXT,__const lJTI1_0
+00000000000013b4 l     O __TEXT,__const ltmp1
+000000000007b718 l     O __LD,__compact_unwind ltmp2
 0000000000000000 g     F __TEXT,__text calc_intersections(celeritas::OrangeParamsData<(celeritas::Ownership)2, (celeritas::MemSpace)0> const&, celeritas::SurfacesRecord const&, celeritas::detail::CalcIntersections, celeritas::OpaqueId<celeritas::OrangeLocalSurface_, unsigned long>)
 0000000000000048  w    F __TEXT,__text decltype(auto) celeritas::LocalSurfaceVisitor::operator()<celeritas::detail::CalcIntersections&>(celeritas::detail::CalcIntersections&, celeritas::OpaqueId<celeritas::OrangeLocalSurface_, unsigned long>)
-0000000000000734  w    F __TEXT,__text void celeritas::detail::CalcIntersections::intersect<celeritas::Array<double, 3ul>>(celeritas::Array<double, 3ul> const&)
-00000000000008ac  w    F __TEXT,__text void celeritas::detail::CalcIntersections::intersect<celeritas::Array<double, 5ul>>(celeritas::Array<double, 5ul> const&)
-0000000000000a1c  w    F __TEXT,__text celeritas::FerrariSolver::operator()(celeritas::Array<double, 4ul> const&) const
-0000000000000ce0  w    F __TEXT,__text celeritas::FerrariSolver::operator()(celeritas::Array<double, 5ul> const&) const
+0000000000000710  w    F __TEXT,__text void celeritas::detail::CalcIntersections::intersect<celeritas::Array<double, 3ul>>(celeritas::Array<double, 3ul> const&)
+0000000000000888  w    F __TEXT,__text void celeritas::detail::CalcIntersections::intersect<celeritas::Array<double, 5ul>>(celeritas::Array<double, 5ul> const&)
+00000000000009f8  w    F __TEXT,__text celeritas::FerrariSolver::operator()(celeritas::Array<double, 4ul> const&) const
+0000000000000cbc  w    F __TEXT,__text celeritas::FerrariSolver::operator()(celeritas::Array<double, 5ul> const&) const
 0000000000000000         *UND* _acos
 0000000000000000         *UND* _cbrt
 0000000000000000         *UND* _cos
@@ -593,28 +593,10 @@ Disassembly of section __TEXT,__text:
 	fsub	d0, d6, d0
 	fsub	d1, d7, d1
 	fsub	d2, d16, d2
-; CELER/src/corecel/math/ArrayUtils.hh:161
-;     Array<T, N> result{v};
+; CELER/src/orange/surf/Toroid.hh:227
+;     auto [u, v, w] = dir;
 	ldp	d6, d7, [x9]
 	ldr	d16, [x9, #16]
-	movi.2d	v17, #0000000000000000
-; CELER/src/corecel/math/Algorithms.hh:550
-;     return fma(a, b, y);
-	fmadd	d17, d6, d6, d17
-	fmadd	d17, d7, d7, d17
-	fmadd	d17, d16, d16, d17
-; CELER/src/corecel/math/ArrayUtils.hh:149
-;     return std::sqrt(dot_product(v, v));
-	fsqrt	d17, d17
-	fmov	d18, #1.00000000
-; CELER/src/corecel/math/ArrayUtils.hh:162
-;     T const scale_factor = 1 / norm(result);
-	fdiv	d17, d18, d17
-; CELER/src/corecel/math/ArrayUtils.hh:165
-;         el *= scale_factor;
-	fmul	d6, d6, d17
-	fmul	d7, d7, d17
-	fmul	d16, d16, d17
 ; CELER/src/corecel/math/Algorithms.hh:500
 ;         return ipow<N / 2>(v) * ipow<N / 2>(v);
 	fmul	d4, d4, d4
@@ -625,14 +607,15 @@ Disassembly of section __TEXT,__text:
 ; CELER/src/corecel/math/Algorithms.hh:500
 ;         return ipow<N / 2>(v) * ipow<N / 2>(v);
 	fmul	d17, d16, d16
+	fmov	d18, #1.00000000
 ; CELER/src/orange/surf/Toroid.hh:232
-;     real_type f = 1 - sq(az);
+;     real_type f = 1 - sq(w);
 	fsub	d18, d18, d17
 ; CELER/src/orange/surf/Toroid.hh:233
-;     real_type g = f + p * sq(az);
+;     real_type g = f + p * sq(w);
 	fmadd	d17, d5, d17, d18
 ; CELER/src/orange/surf/Toroid.hh:234
-;     real_type h = 2 * (x0 * ax + y0 * ay);
+;     real_type h = 2 * (x * u + y * v);
 	fmul	d7, d1, d7
 	fmadd	d6, d0, d6, d7
 	fadd	d6, d6, d6
@@ -641,7 +624,7 @@ Disassembly of section __TEXT,__text:
 	fmul	d0, d0, d0
 	fmul	d1, d1, d1
 ; CELER/src/orange/surf/Toroid.hh:235
-;     real_type t = sq(x0) + sq(y0);
+;     real_type t = sq(x) + sq(y);
 	fadd	d0, d0, d1
 ; CELER/src/corecel/math/Algorithms.hh:500
 ;         return ipow<N / 2>(v) * ipow<N / 2>(v);
@@ -657,7 +640,7 @@ Disassembly of section __TEXT,__text:
 ;     real_type q = 4 * sq(r_) / sq(g);
 	fdiv	d3, d3, d7
 ; CELER/src/orange/surf/Toroid.hh:237
-;     real_type m = (h + 2 * p * z0 * az) / g;
+;     real_type m = (h + 2 * p * z * w) / g;
 	fadd	d7, d5, d5
 	fmul	d7, d7, d2
 	fmadd	d7, d7, d16, d6
@@ -666,36 +649,32 @@ Disassembly of section __TEXT,__text:
 ;         return ipow<N / 2>(v) * ipow<N / 2>(v);
 	fmul	d2, d2, d2
 ; CELER/src/orange/surf/Toroid.hh:238
-;     real_type u = (t + p * sq(z0) + sq(r_) - sq(a_)) / g;
+;     real_type n = (t + p * sq(z) + sq(r_) - sq(a_)) / g;
 	fmadd	d2, d5, d2, d0
 	fadd	d1, d1, d2
 	fsub	d1, d1, d4
 	fdiv	d1, d1, d17
-; CELER/src/orange/surf/Toroid.hh:242
-;     real_type c3 = 2 * m;
+; CELER/src/corecel/math/Algorithms.hh:500
+;         return ipow<N / 2>(v) * ipow<N / 2>(v);
+	fmul	d2, d1, d1
+; CELER/src/orange/surf/Toroid.hh:240
+;     return {sq(n) - q * t, 2 * m * n - q * h, sq(m) + 2 * n - q * f, 2 * m, 1};
+	fmsub	d0, d3, d0, d2
 	fadd	d2, d7, d7
+	fnmul	d4, d6, d3
+	fmadd	d4, d2, d1, d4
 ; CELER/src/corecel/math/Algorithms.hh:500
 ;         return ipow<N / 2>(v) * ipow<N / 2>(v);
-	fmul	d4, d7, d7
-	fmov	d5, #2.00000000
-; CELER/src/orange/surf/Toroid.hh:243
-;     real_type c2 = sq(m) + 2 * u - q * f;
-	fmadd	d4, d1, d5, d4
-	fmsub	d4, d3, d18, d4
-; CELER/src/orange/surf/Toroid.hh:244
-;     real_type c1 = 2 * m * u - q * h;
-	fnmul	d5, d6, d3
-	fmadd	d5, d2, d1, d5
-; CELER/src/corecel/math/Algorithms.hh:500
-;         return ipow<N / 2>(v) * ipow<N / 2>(v);
-	fmul	d1, d1, d1
-; CELER/src/orange/surf/Toroid.hh:245
-;     real_type c0 = sq(u) - q * t;  // Forced to zero if on surface
-	fmsub	d0, d3, d0, d1
+	fmul	d5, d7, d7
+	fmov	d6, #2.00000000
+; CELER/src/orange/surf/Toroid.hh:240
+;     return {sq(n) - q * t, 2 * m * n - q * h, sq(m) + 2 * n - q * f, 2 * m, 1};
+	fmadd	d1, d1, d6, d5
+	fmsub	d1, d3, d18, d1
 ; CELER/src/corecel/cont/Array.hh:85
 ;         : d_{first, static_cast<T>(rest)...}
-	stp	d0, d5, [sp, #8]
-	stp	d4, d2, [sp, #24]
+	stp	d0, d4, [sp, #8]
+	stp	d1, d2, [sp, #24]
 	mov	x8, #4607182418800017408 ; =0x3ff0000000000000
 	str	x8, [sp, #40]
 ; CELER/src/orange/univ/detail/SurfaceFunctors.hh:111
@@ -2273,4 +2252,4 @@ Disassembly of section __TEXT,__text:
 ; CELER/src/corecel/math/FerrariSolver.hh:236
 ;     }
 	b	 <L19>
-; Total code size: 6712 B
+; Total code size: 6672 B
