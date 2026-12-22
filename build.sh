@@ -9,7 +9,7 @@ CXX=clang++
 OBJDUMP=objdump
 STRIP=strip
 : ${CELER_SOURCE_DIR:=NOT_CELER_BUILD}
-: ${CXXFLAGS:=-O2 -std=c++17 -fverbose-asm -fomit-frame-pointer}
+: ${CXXFLAGS:=-O2 -std=c++17}
 
 echo "Building with ${CXX} ${CXXFLAGS}"
 set -o pipefail
